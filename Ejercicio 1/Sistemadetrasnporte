@@ -1,0 +1,167 @@
+import json
+import os
+
+# CLASE BASE
+class Vehiculo:
+
+    def __init__(self, placa, marca):
+        self._placa = placa
+        self._marca = marca
+
+
+    def get_placa(self):
+        return self._placa
+
+    def get_marca(self):
+        return self._marca
+
+    def mostrar(self):
+        print(self._placa, self._marca)
+
+
+# BUS
+class Bus(Vehiculo):
+
+    def __init__(self, placa, marca, pasajeros):
+        super().__init__(placa, marca)
+        self._pasajeros = pasajeros
+
+
+    def get_pasajeros(self):
+        return self._pasajeros
+    
+    def mostrar(self):
+        print("Bus -> Placa:", self.get_placa(), "| Marca:", self.get_marca(), "| Pasajeros:", self.get_pasajeros())
+
+
+# TAXI 
+class Taxi(Vehiculo):
+
+    def __init__(self, placa, marca):
+        super().__init__(placa, marca)
+
+
+    def mostrar(self):
+        print("Taxi -> Placa:", self.get_placa(), "| Marca:", self.get_marca())
+
+
+# CAMION
+class Camion(Vehiculo):
+
+    def __init__(self, placa, marca, capacidad_carga):
+        super().__init__(placa, marca)
+        self._capacidad_carga = capacidad_carga
+
+
+    def get_capacidad_carga(self):
+        return self._capacidad_carga
+
+    def mostrar(self):
+        print("Camion -> Placa:", self.get_placa(), "| Marca:", self.get_marca(), "| Carga:", self.get_capacidad_carga(), "Toneladas")
+
+
+# LISTA
+vehiculos = []
+
+
+# CARGAR JSON
+if os.path.exists("vehiculos.json"):
+    
+    with open("vehiculos.json", "r") as archivo:
+        datos = json.load(archivo)
+        
+        for i in datos:
+            if i["tipo"] == "Bus":
+                vehiculos.append(Bus(i["placa"], i["marca"], i["pasajeros"]))
+            elif i["tipo"] == "Taxi":
+                # Al cargar el taxi, ya no le pasamos el parámetro empresa
+                vehiculos.append(Taxi(i["placa"], i["marca"]))
+            elif i["tipo"] == "Camion":
+                vehiculos.append(Camion(i["placa"], i["marca"], i["capacidad_carga"]))
+
+
+# MENU
+opcion = ""
+
+while opcion != "5":
+
+    print("\n1. Registrar Bus")
+    print("2. Registrar Taxi")
+    print("3. Registrar Camion")
+    print("4. Mostrar")
+    print("5. Salir")
+
+    opcion = input("Opcion: ")
+
+    # REGISTRAR BUS
+    if opcion == "1":
+        placa = input("Placa: ").upper()
+        marca = input("Marca: ")
+        pasajeros = input("Pasajeros: ")
+
+        bus = Bus(placa, marca, pasajeros)
+        vehiculos.append(bus)
+        print("Bus agregado correctamente.")
+
+    # REGISTRAR TAXI
+    elif opcion == "2":
+        placa = input("Placa: ").upper()
+        marca = input("Marca: ")
+
+        # Creamos el objeto Taxi solo con placa y marca
+        taxi = Taxi(placa, marca)
+        vehiculos.append(taxi)
+        print("Taxi agregado correctamente.")
+
+    # REGISTRAR CAMION
+    elif opcion == "3":
+        placa = input("Placa: ").upper()
+        marca = input("Marca: ")
+        capacidad_carga = input("Capacidad de carga (Toneladas): ")
+
+        camion = Camion(placa, marca, capacidad_carga)
+        vehiculos.append(camion)
+        print("Camion agregado correctamente.")
+
+    # MOSTRAR
+    elif opcion == "4":
+        if len(vehiculos) == 0:
+            print("No hay vehículos registrados.")
+        else:
+            print("\n--- VEHÍCULOS REGISTRADOS ---")
+            for v in vehiculos:
+                v.mostrar()
+
+    # SALIR Y GUARDAR
+    elif opcion == "5":
+        lista = []
+
+        for v in vehiculos:
+            if isinstance(v, Bus):
+                datos = {
+                    "tipo": "Bus",
+                    "placa": v.get_placa(),
+                    "marca": v.get_marca(),
+                    "pasajeros": v.get_pasajeros()
+                }
+            elif isinstance(v, Taxi):
+                # El diccionario del taxi solo guarda tipo, placa y marca
+                datos = {
+                    "tipo": "Taxi",
+                    "placa": v.get_placa(),
+                    "marca": v.get_marca()
+                }
+            elif isinstance(v, Camion):
+                datos = {
+                    "tipo": "Camion",
+                    "placa": v.get_placa(),
+                    "marca": v.get_marca(),
+                    "capacidad_carga": v.get_capacidad_carga()
+                }
+
+            lista.append(datos)
+
+        with open("vehiculos.json", "w") as archivo:
+            json.dump(lista, archivo, indent=4)
+
+        print("Guardado correctamente.")
